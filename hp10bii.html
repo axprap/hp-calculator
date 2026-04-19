@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HP 10bII+ Financial Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --hp-dark: #1a1a1a;
+    --hp-body: #2b2b2b;
+    --hp-silver: #c8c8c8;
+    --hp-light-silver: #e0e0e0;
+    --hp-orange: #e8600a;
+    --hp-orange-hover: #ff7a1a;
+    --hp-blue: #1a4a8a;
+    --hp-blue-hover: #2460b0;
+    --hp-key-dark: #222222;
+    --hp-key-mid: #383838;
+    --hp-key-light: #4a4a4a;
+    --hp-display-bg: #c8d8a0;
+    --hp-display-text: #1a2a0a;
+    --hp-bezel: #3a3a3a;
+    --hp-cream: #f5f0e8;
+    --log-bg: #1a1a2e;
+    --log-border: #2a3a5e;
+    --log-text: #a0b8d0;
+    --log-accent: #e8600a;
+    --log-value: #7fd4a0;
+  }
+
+  body {
+    background: #111;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-family: 'Rajdhani', sans-serif;
+    background-image: radial-gradient(ellipse at 30% 30%, #1a1a2e 0%, #111 70%);
+  }
+
+  .wrapper {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    max-width: 1000px;
+    width: 100%;
+  }
+
+  /* CALCULATOR */
+  .calculator {
+    background: linear-gradient(160deg, #3a3a3a 0%, #2a2a2a 40%, #222 100%);
+    border-radius: 16px 16px 20px 20px;
+    padding: 18px 16px 22px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.08), 0 0 0 1px rgba(255,255,255,0.05);
+    width: 360px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .calc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+
+  .brand {
+    color: var(--hp-silver);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  .model {
+    color: var(--hp-orange);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  /* DISPLAY */
+  .display-bezel {
+    background: #111;
+    border-radius: 6px;
+    padding: 3px;
+    margin-bottom: 14px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  .display {
+    background: var(--hp-display-bg);
+    border-radius: 4px;
+    padding: 8px 12px;
+    position: relative;
+    min-height: 64px;
+  }
+
+  .display-annunciators {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+
+  .ann {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    color: #556644;
+    letter-spacing: 0.5px;
+    opacity: 0.4;
+    transition: opacity 0.1s, color 0.1s;
+  }
+
+  .ann.active {
+    opacity: 1;
+    color: var(--hp-display-text);
+  }
+
+  .display-number {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 28px;
+    color: var(--hp-display-text);
+    text-align: right;
+    letter-spacing: 1px;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+
+  .display-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: #556644;
+    text-align: right;
+    opacity: 0.6;
+    height: 10px;
+  }
+
+  /* KEY SECTIONS */
+  .key-section {
+    margin-bottom: 10px;
+  }
+
+  .section-label {
+    font-size: 8px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    padding-left: 2px;
+  }
+
+  .key-row {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 5px;
+    justify-content: center;
+  }
+
+  /* KEYS */
+  .key {
+    position: relative;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    transition: transform 0.06s, box-shadow 0.06s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .key:active { transform: translateY(1px); }
+
+  .key-label-top {
+    font-size: 7px;
+    letter-spacing: 0.3px;
+    line-height: 1;
+    margin-bottom: 1px;
+    opacity: 0.85;
+  }
+
+  .key-label-main {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.3px;
+  }
+
+  .key-label-bottom {
+    font-size: 7px;
+    letter-spacing: 0.3px;
+    line-height: 1;
+    margin-top: 1px;
+    opacity: 0.85;
+  }
+
+  /* Key sizes */
+  .key-sm { width: 44px; height: 34px; }
+  .key-md { width: 54px; height: 34px; }
+  .key-lg { width: 68px; height: 34px; }
+  .key-xl { width: 88px; height: 34px; }
+  .key-num { width: 52px; height: 38px; }
+  .key-zero { width: 110px; height: 38px; }
+  .key-enter { width: 52px; height: 81px; border-radius: 4px; }
+
+  /* Key color themes */
+  .key-dark {
+    background: linear-gradient(160deg, #2e2e2e, #1e1e1e);
+    color: #ddd;
+    box-shadow: 0 3px 0 #111, inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .key-dark:active { box-shadow: 0 1px 0 #111, inset 0 1px 0 rgba(255,255,255,0.08); }
+
+  .key-orange {
+    background: linear-gradient(160deg, #e8600a, #c04808);
+    color: #fff;
+    box-shadow: 0 3px 0 #7a2e00, inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .key-orange:active { box-shadow: 0 1px 0 #7a2e00, inset 0 1px 0 rgba(255,255,255,0.2); }
+
+  .key-blue {
+    background: linear-gradient(160deg, #1a5aa0, #0e3a70);
+    color: #fff;
+    box-shadow: 0 3px 0 #071a38, inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+  .key-blue:active { box-shadow: 0 1px 0 #071a38, inset 0 1px 0 rgba(255,255,255,0.15); }
+
+  .key-gray {
+    background: linear-gradient(160deg, #585858, #404040);
+    color: #eee;
+    box-shadow: 0 3px 0 #222, inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  .key-gray:active { box-shadow: 0 1px 0 #222, inset 0 1px 0 rgba(255,255,255,0.12); }
+
+  .key-num-style {
+    background: linear-gradient(160deg, #4a4a4a, #333);
+    color: #fff;
+    box-shadow: 0 3px 0 #1a1a1a, inset 0 1px 0 rgba(255,255,255,0.1);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .key-num-style:active { box-shadow: 0 1px 0 #1a1a1a; }
+
+  .key-equals {
+    background: linear-gradient(160deg, #e8600a, #c04808);
+    color: #fff;
+    box-shadow: 0 3px 0 #7a2e00, inset 0 1px 0 rgba(255,255,255,0.2);
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .key-equals:active { box-shadow: 0 1px 0 #7a2e00; }
+
+  /* Orange text labels above keys */
+  .orange-top { color: var(--hp-orange); font-size: 7px; }
+  .blue-top { color: #6ab0ff; font-size: 7px; }
+
+  /* TVM row special */
+  .tvm-row .key { height: 38px; }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+    margin: 8px 0;
+  }
+
+  /* LOG PANEL */
+  .log-panel {
+    background: var(--log-bg);
+    border: 1px solid var(--log-border);
+    border-radius: 12px;
+    padding: 18px;
+    width: 260px;
+    flex-shrink: 0;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+  }
+
+  .log-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--log-border);
+  }
+
+  .log-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--log-text);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .log-count {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--log-accent);
+    background: rgba(232,96,10,0.1);
+    border: 1px solid rgba(232,96,10,0.3);
+    border-radius: 10px;
+    padding: 2px 8px;
+  }
+
+  .log-entries {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 200px;
+  }
+
+  .log-entry {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px;
+    padding: 10px 12px;
+    border-left: 3px solid var(--log-accent);
+    animation: slideIn 0.2s ease;
+  }
+
+  .log-entry:first-child {
+    border-left-color: #7fd4a0;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .log-entry-label {
+    font-size: 9px;
+    color: var(--log-text);
+    opacity: 0.5;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  .log-entry-expr {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--log-text);
+    opacity: 0.8;
+    word-break: break-all;
+    margin-bottom: 4px;
+  }
+
+  .log-entry-result {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--log-value);
+  }
+
+  .log-entry-result.error {
+    color: #e87070;
+    font-size: 12px;
+  }
+
+  .log-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 160px;
+    color: rgba(255,255,255,0.15);
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-family: 'Rajdhani', sans-serif;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .log-empty-icon {
+    font-size: 28px;
+    opacity: 0.3;
+  }
+
+  .log-clear-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 8px;
+    background: rgba(232,96,10,0.08);
+    border: 1px solid rgba(232,96,10,0.2);
+    border-radius: 6px;
+    color: var(--log-accent);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .log-clear-btn:hover { background: rgba(232,96,10,0.15); }
+
+  /* TVM stored values display */
+  .tvm-stored {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--log-border);
+  }
+
+  .tvm-stored-title {
+    font-size: 9px;
+    color: var(--log-text);
+    opacity: 0.5;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  .tvm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+
+  .tvm-cell {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 5px 8px;
+  }
+
+  .tvm-cell-label {
+    font-size: 8px;
+    color: var(--log-accent);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  .tvm-cell-value {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--log-text);
+    margin-top: 1px;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- CALCULATOR -->
+  <div class="calculator">
+    <div class="calc-top">
+      <div>
+        <div class="brand">Hewlett · Packard</div>
+        <div class="model">10bII+</div>
+      </div>
+      <div style="text-align:right; font-size:9px; color:rgba(255,255,255,0.25); letter-spacing:1px;">FINANCIAL<br>CALCULATOR</div>
+    </div>
+
+    <!-- DISPLAY -->
+    <div class="display-bezel">
+      <div class="display">
+        <div class="display-annunciators">
+          <span class="ann" id="ann-shift">SHIFT</span>
+          <span class="ann" id="ann-begin">BEGIN</span>
+          <span class="ann" id="ann-pyr">P/YR</span>
+          <span class="ann" id="ann-err">ERROR</span>
+        </div>
+        <div class="display-number" id="display">0</div>
+        <div class="display-label" id="display-label">&nbsp;</div>
+      </div>
+    </div>
+
+    <!-- TVM ROW -->
+    <div class="key-section">
+      <div class="key-row tvm-row">
+        <button class="key key-sm key-dark" onclick="tvmKey('N')">
+          <span class="key-label-top orange-top">xP/YR</span>
+          <span class="key-label-main">N</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="tvmKey('IYR')">
+          <span class="key-label-top orange-top">NOM%</span>
+          <span class="key-label-main">I/YR</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="tvmKey('PV')">
+          <span class="key-label-top orange-top">AMRT</span>
+          <span class="key-label-main">PV</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="tvmKey('PMT')">
+          <span class="key-label-top orange-top">BGN/END</span>
+          <span class="key-label-main">PMT</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="tvmKey('FV')">
+          <span class="key-label-top orange-top">EFF%</span>
+          <span class="key-label-main">FV</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- CASH FLOW / STATS ROW -->
+    <div class="key-section">
+      <div class="key-row">
+        <button class="key key-sm key-dark" onclick="cfKey('CF0')">
+          <span class="key-label-top orange-top">IRR/YR</span>
+          <span class="key-label-main" style="font-size:9px;">CF<sub>j</sub></span>
+        </button>
+        <button class="key key-sm key-dark" onclick="cfKey('CFj')">
+          <span class="key-label-top orange-top">NPV</span>
+          <span class="key-label-main" style="font-size:9px;">N<sub>j</sub></span>
+        </button>
+        <button class="key key-sm key-dark" onclick="statsKey('Σ+')">
+          <span class="key-label-top orange-top">Σ-</span>
+          <span class="key-label-main">Σ+</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="statsKey('MEAN')">
+          <span class="key-label-top orange-top">SDEV</span>
+          <span class="key-label-main" style="font-size:9px;">x̄</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="statsKey('CORR')">
+          <span class="key-label-top orange-top">LR</span>
+          <span class="key-label-main" style="font-size:9px;">r</span>
+        </button>
+      </div>
+
+      <!-- MATH FUNCTIONS ROW -->
+      <div class="key-row">
+        <button class="key key-sm key-dark" onclick="mathFn('1/x')">
+          <span class="key-label-top orange-top">yˣ</span>
+          <span class="key-label-main">1/x</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="mathFn('sqrt')">
+          <span class="key-label-top orange-top">x²</span>
+          <span class="key-label-main">√x</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="mathFn('log')">
+          <span class="key-label-top orange-top">10ˣ</span>
+          <span class="key-label-main">LOG</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="mathFn('ln')">
+          <span class="key-label-top orange-top">eˣ</span>
+          <span class="key-label-main">LN</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="mathFn('n!')">
+          <span class="key-label-top orange-top">nPr</span>
+          <span class="key-label-main">n!</span>
+        </button>
+      </div>
+
+      <!-- TRIG / PERCENT ROW -->
+      <div class="key-row">
+        <button class="key key-sm key-dark" onclick="mathFn('%')">
+          <span class="key-label-top orange-top">%CHG</span>
+          <span class="key-label-main">%</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="mathFn('sin')">
+          <span class="key-label-top orange-top">sin⁻¹</span>
+          <span class="key-label-main">SIN</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="mathFn('cos')">
+          <span class="key-label-top orange-top">cos⁻¹</span>
+          <span class="key-label-main">COS</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="mathFn('tan')">
+          <span class="key-label-top orange-top">tan⁻¹</span>
+          <span class="key-label-main">TAN</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="mathFn('pi')">
+          <span class="key-label-top orange-top">DEG/RAD</span>
+          <span class="key-label-main">π</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- MEMORY / CLEAR ROW -->
+    <div class="key-section">
+      <div class="key-row">
+        <button class="key key-sm key-orange" onclick="doShift()">
+          <span class="key-label-main">SHIFT</span>
+        </button>
+        <button class="key key-sm key-blue" onclick="memKey('STO')">
+          <span class="key-label-top" style="font-size:7px;color:#adf;">RCL</span>
+          <span class="key-label-main">STO</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="memKey('RCL')">
+          <span class="key-label-top orange-top">ANS</span>
+          <span class="key-label-main">RCL</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="doSign()">
+          <span class="key-label-top orange-top">DISP</span>
+          <span class="key-label-main">+/-</span>
+        </button>
+        <button class="key key-sm key-dark" onclick="doClear()">
+          <span class="key-label-top orange-top">CLR ALL</span>
+          <span class="key-label-main">C</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- NUMERIC KEYPAD -->
+    <div class="key-section">
+      <div class="key-row">
+        <button class="key key-num key-num-style" onclick="inputDigit('7')">7</button>
+        <button class="key key-num key-num-style" onclick="inputDigit('8')">8</button>
+        <button class="key key-num key-num-style" onclick="inputDigit('9')">9</button>
+        <button class="key key-num key-dark" onclick="setOp('÷')" style="font-size:16px; font-weight:700; width:52px; height:38px;">÷</button>
+      </div>
+      <div class="key-row">
+        <button class="key key-num key-num-style" onclick="inputDigit('4')">4</button>
+        <button class="key key-num key-num-style" onclick="inputDigit('5')">5</button>
+        <button class="key key-num key-num-style" onclick="inputDigit('6')">6</button>
+        <button class="key key-num key-dark" onclick="setOp('×')" style="font-size:16px; font-weight:700; width:52px; height:38px;">×</button>
+      </div>
+      <div class="key-row">
+        <button class="key key-num key-num-style" onclick="inputDigit('1')">1</button>
+        <button class="key key-num key-num-style" onclick="inputDigit('2')">2</button>
+        <button class="key key-num key-num-style" onclick="inputDigit('3')">3</button>
+        <button class="key key-num key-dark" onclick="setOp('-')" style="font-size:18px; font-weight:700; width:52px; height:38px;">-</button>
+      </div>
+      <div class="key-row">
+        <button class="key key-zero key-num-style" onclick="inputDigit('0')" style="font-size:16px;">0</button>
+        <button class="key key-num key-num-style" onclick="inputDecimal()">.</button>
+        <button class="key key-num key-dark" onclick="setOp('+')" style="font-size:18px; font-weight:700; width:52px; height:38px;">+</button>
+      </div>
+      <div class="key-row" style="justify-content: flex-end;">
+        <button class="key key-enter key-equals" onclick="doEquals()">=</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LOG PANEL -->
+  <div class="log-panel">
+    <div class="log-header">
+      <div class="log-title">Calc Log</div>
+      <div class="log-count" id="log-count">0 / 5</div>
+    </div>
+    <div class="log-entries" id="log-entries">
+      <div class="log-empty" id="log-empty">
+        <div class="log-empty-icon">◈</div>
+        <div>No calculations yet</div>
+      </div>
+    </div>
+    <button class="log-clear-btn" onclick="clearLog()">Clear Log</button>
+
+    <!-- TVM REGISTERS -->
+    <div class="tvm-stored">
+      <div class="tvm-stored-title">TVM Registers</div>
+      <div class="tvm-grid">
+        <div class="tvm-cell">
+          <div class="tvm-cell-label">N</div>
+          <div class="tvm-cell-value" id="reg-N">—</div>
+        </div>
+        <div class="tvm-cell">
+          <div class="tvm-cell-label">I/YR</div>
+          <div class="tvm-cell-value" id="reg-IYR">—</div>
+        </div>
+        <div class="tvm-cell">
+          <div class="tvm-cell-label">PV</div>
+          <div class="tvm-cell-value" id="reg-PV">—</div>
+        </div>
+        <div class="tvm-cell">
+          <div class="tvm-cell-label">PMT</div>
+          <div class="tvm-cell-value" id="reg-PMT">—</div>
+        </div>
+        <div class="tvm-cell" style="grid-column: 1/-1;">
+          <div class="tvm-cell-label">FV</div>
+          <div class="tvm-cell-value" id="reg-FV">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+let display = '0';
+let firstOperand = null;
+let operator = null;
+let waitingForSecond = false;
+let shiftMode = false;
+let storedMem = 0;
+let lastAnswer = 0;
+let tvm = { N: null, IYR: null, PV: null, PMT: null, FV: null };
+let statsData = [];
+let cfData = [];
+let pyr = 12; // payments per year
+let logEntries = [];
+let MAX_LOG = 5;
+
+// ── DISPLAY HELPERS ────────────────────────────────────────────────────────
+function formatNum(n) {
+  if (isNaN(n)) return 'ERROR';
+  if (!isFinite(n)) return n > 0 ? '9.999999E99' : '-9.999999E99';
+  const abs = Math.abs(n);
+  if (abs !== 0 && (abs >= 1e10 || abs < 1e-4)) {
+    return n.toExponential(6).toUpperCase();
+  }
+  let s = parseFloat(n.toPrecision(10)).toString();
+  if (s.length > 12) s = parseFloat(n.toFixed(8)).toString();
+  return s;
+}
+
+function updateDisplay(val, label) {
+  const el = document.getElementById('display');
+  const lb = document.getElementById('display-label');
+  el.textContent = val;
+  lb.textContent = label || '\u00a0';
+}
+
+function setAnn(id, active) {
+  const el = document.getElementById('ann-' + id);
+  if (el) el.classList.toggle('active', active);
+}
+
+// ── INPUT ──────────────────────────────────────────────────────────────────
+function inputDigit(d) {
+  if (waitingForSecond) { display = d === '0' ? '0' : d; waitingForSecond = false; }
+  else { display = display === '0' ? d : display + d; }
+  if (display.length > 12) display = display.slice(0, 12);
+  updateDisplay(display);
+  shiftMode = false;
+}
+
+function inputDecimal() {
+  if (waitingForSecond) { display = '0.'; waitingForSecond = false; }
+  else if (!display.includes('.')) { display += '.'; }
+  updateDisplay(display);
+}
+
+function doSign() {
+  display = display.startsWith('-') ? display.slice(1) : '-' + display;
+  updateDisplay(display);
+}
+
+function doClear() {
+  if (shiftMode) {
+    tvm = { N: null, IYR: null, PV: null, PMT: null, FV: null };
+    statsData = []; cfData = [];
+    storedMem = 0; firstOperand = null; operator = null;
+    updateTVMDisplay();
+    logToPanel('CLR ALL', 'Memory cleared', 'ok');
+  }
+  display = '0'; firstOperand = null; operator = null; waitingForSecond = false;
+  updateDisplay('0', '');
+  setAnn('err', false);
+  shiftMode = false;
+  setAnn('shift', false);
+}
+
+// ── OPERATORS ──────────────────────────────────────────────────────────────
+function setOp(op) {
+  if (firstOperand !== null && !waitingForSecond) {
+    const result = calculate(firstOperand, parseFloat(display), operator);
+    firstOperand = result;
+    display = formatNum(result);
+    updateDisplay(display);
+  } else {
+    firstOperand = parseFloat(display);
+  }
+  operator = op;
+  waitingForSecond = true;
+}
+
+function calculate(a, b, op) {
+  switch(op) {
+    case '+': return a + b;
+    case '-': return a - b;
+    case '×': return a * b;
+    case '÷': return b === 0 ? NaN : a / b;
+    default: return b;
+  }
+}
+
+function doEquals() {
+  if (operator === null) return;
+  const b = parseFloat(display);
+  const a = firstOperand;
+  const result = calculate(a, b, operator);
+  const expr = formatNum(a) + ' ' + operator + ' ' + formatNum(b);
+  const resStr = formatNum(result);
+
+  if (isNaN(result)) {
+    updateDisplay('ERROR'); setAnn('err', true);
+    logToPanel(expr, 'ERROR', 'error');
+  } else {
+    display = resStr;
+    updateDisplay(display);
+    lastAnswer = result;
+    logToPanel(expr, resStr, 'ok');
+  }
+  firstOperand = null; operator = null; waitingForSecond = false;
+}
+
+// ── MATH FUNCTIONS ─────────────────────────────────────────────────────────
+function mathFn(fn) {
+  const x = parseFloat(display);
+  let result, label;
+
+  if (shiftMode) {
+    // Shifted functions
+    switch(fn) {
+      case '1/x': result = Math.pow(x, parseFloat(prompt('Enter exponent (yˣ):', '2') || 2)); label = 'yˣ'; break;
+      case 'sqrt': result = x * x; label = 'x²'; break;
+      case 'log': result = Math.pow(10, x); label = '10ˣ'; break;
+      case 'ln': result = Math.exp(x); label = 'eˣ'; break;
+      case 'n!': {
+        const n = Math.floor(x);
+        const r = parseInt(prompt('nPr — enter r:', '2') || 2);
+        result = perm(n, r); label = 'nPr';
+        break;
+      }
+      case '%': result = firstOperand !== null ? (parseFloat(display) / 100 * firstOperand) : x / 100; label = '%CHG'; break;
+      case 'sin': result = Math.asin(x) * 180 / Math.PI; label = 'sin⁻¹'; break;
+      case 'cos': result = Math.acos(x) * 180 / Math.PI; label = 'cos⁻¹'; break;
+      case 'tan': result = Math.atan(x) * 180 / Math.PI; label = 'tan⁻¹'; break;
+      case 'pi': label = 'DEG→RAD'; result = x * Math.PI / 180; break;
+      default: result = x;
+    }
+    shiftMode = false; setAnn('shift', false);
+  } else {
+    switch(fn) {
+      case '1/x': result = x === 0 ? NaN : 1 / x; label = '1/x'; break;
+      case 'sqrt': result = x < 0 ? NaN : Math.sqrt(x); label = '√x'; break;
+      case 'log': result = x <= 0 ? NaN : Math.log10(x); label = 'LOG'; break;
+      case 'ln': result = x <= 0 ? NaN : Math.log(x); label = 'LN'; break;
+      case 'n!': result = factorial(Math.floor(x)); label = 'n!'; break;
+      case '%': result = firstOperand !== null ? (firstOperand * x / 100) : x / 100; label = '%'; break;
+      case 'sin': result = Math.sin(x * Math.PI / 180); label = 'SIN'; break;
+      case 'cos': result = Math.cos(x * Math.PI / 180); label = 'COS'; break;
+      case 'tan': result = Math.tan(x * Math.PI / 180); label = 'TAN'; break;
+      case 'pi': result = Math.PI; label = 'π'; break;
+      default: result = x;
+    }
+  }
+
+  if (isNaN(result)) {
+    updateDisplay('ERROR', label); setAnn('err', true);
+    logToPanel(label + '(' + formatNum(x) + ')', 'ERROR', 'error');
+  } else {
+    display = formatNum(result);
+    updateDisplay(display, label);
+    lastAnswer = result;
+    logToPanel(label + '(' + formatNum(x) + ')', formatNum(result), 'ok');
+  }
+  waitingForSecond = false;
+}
+
+function factorial(n) {
+  if (n < 0 || n > 170) return NaN;
+  if (n === 0 || n === 1) return 1;
+  let r = 1;
+  for (let i = 2; i <= n; i++) r *= i;
+  return r;
+}
+
+function perm(n, r) {
+  if (r > n) return NaN;
+  return factorial(n) / factorial(n - r);
+}
+
+// ── TVM ────────────────────────────────────────────────────────────────────
+function tvmKey(key) {
+  const val = parseFloat(display);
+  if (shiftMode) {
+    // Solve for the key
+    const result = solveTVM(key);
+    if (result === null) {
+      updateDisplay('No Solution', key); setAnn('err', true);
+      logToPanel('Solve ' + key, 'No Solution', 'error');
+    } else if (isNaN(result)) {
+      updateDisplay('ERROR', key); setAnn('err', true);
+    } else {
+      tvm[key] = result;
+      display = formatNum(result);
+      updateDisplay(display, key + ' =');
+      lastAnswer = result;
+      logToPanel('Solve ' + key, formatNum(result), 'ok');
+      updateTVMDisplay();
+    }
+    shiftMode = false; setAnn('shift', false);
+  } else {
+    // Store value
+    tvm[key] = val;
+    updateDisplay(display, key + ' stored');
+    updateTVMDisplay();
+    waitingForSecond = true;
+    logToPanel('Store ' + key, formatNum(val), 'ok');
+  }
+}
+
+function solveTVM(unknown) {
+  const { N, IYR, PV, PMT, FV } = tvm;
+  const known = { N, IYR, PV, PMT, FV };
+  delete known[unknown];
+  const i_per = (known.IYR / 100) / pyr;
+
+  try {
+    switch(unknown) {
+      case 'FV': {
+        const n = known.N, pv = known.PV, pmt = known.PMT, i = i_per;
+        if (i === 0) return -pv - pmt * n;
+        return -pv * Math.pow(1 + i, n) - pmt * ((Math.pow(1 + i, n) - 1) / i);
+      }
+      case 'PV': {
+        const n = known.N, fv = known.FV, pmt = known.PMT, i = i_per;
+        if (i === 0) return -fv - pmt * n;
+        return (-fv - pmt * ((Math.pow(1 + i, n) - 1) / i)) / Math.pow(1 + i, n);
+      }
+      case 'N': {
+        const pv = known.PV, fv = known.FV, pmt = known.PMT, i = i_per;
+        if (i === 0) return -(pv + fv) / pmt;
+        const num = Math.log((-fv * i + pmt) / (pv * i + pmt));
+        return num / Math.log(1 + i);
+      }
+      case 'PMT': {
+        const n = known.N, pv = known.PV, fv = known.FV, i = i_per;
+        if (i === 0) return -(pv + fv) / n;
+        const factor = (Math.pow(1 + i, n) - 1) / i;
+        return -(pv * Math.pow(1 + i, n) + fv) / factor;
+      }
+      case 'IYR': {
+        // Newton's method
+        const n = known.N, pv = known.PV, fv = known.FV, pmt = known.PMT;
+        let i = 0.1 / pyr;
+        for (let iter = 0; iter < 200; iter++) {
+          const pv_calc = i === 0 ? -fv - pmt * n : (-fv - pmt * ((Math.pow(1+i,n)-1)/i)) / Math.pow(1+i,n);
+          const diff = pv_calc - pv;
+          if (Math.abs(diff) < 1e-8) return i * pyr * 100;
+          i -= diff / 1000;
+          if (i < -0.999999) i = -0.999999;
+        }
+        return null;
+      }
+    }
+  } catch(e) { return NaN; }
+  return NaN;
+}
+
+function updateTVMDisplay() {
+  ['N','IYR','PV','PMT','FV'].forEach(k => {
+    const el = document.getElementById('reg-' + k);
+    if (el) el.textContent = tvm[k] !== null ? formatNum(tvm[k]) : '—';
+  });
+}
+
+// ── CASH FLOW ──────────────────────────────────────────────────────────────
+function cfKey(key) {
+  const val = parseFloat(display);
+  if (shiftMode) {
+    if (key === 'CF0') {
+      // Calculate IRR
+      const irr = calcIRR(cfData);
+      if (irr === null) { updateDisplay('No Solution', 'IRR/YR'); logToPanel('IRR/YR', 'No Solution', 'error'); }
+      else { display = formatNum(irr); updateDisplay(display, 'IRR/YR'); logToPanel('IRR/YR', formatNum(irr), 'ok'); }
+    } else {
+      // Calculate NPV
+      const rate = parseFloat(display) / 100 / pyr;
+      const npv = calcNPV(rate, cfData);
+      display = formatNum(npv); updateDisplay(display, 'NPV');
+      logToPanel('NPV @ ' + formatNum(parseFloat(display)*100) + '%', formatNum(npv), 'ok');
+    }
+    shiftMode = false; setAnn('shift', false);
+  } else {
+    cfData.push(val);
+    updateDisplay(display, 'CF' + (cfData.length - 1) + ' stored');
+    logToPanel('CF' + (cfData.length-1), formatNum(val), 'ok');
+  }
+}
+
+function calcNPV(rate, flows) {
+  return flows.reduce((sum, cf, t) => sum + cf / Math.pow(1 + rate, t), 0);
+}
+
+function calcIRR(flows) {
+  if (flows.length < 2) return null;
+  let r = 0.1;
+  for (let i = 0; i < 200; i++) {
+    const npv = calcNPV(r, flows);
+    const npv2 = calcNPV(r + 0.0001, flows);
+    const deriv = (npv2 - npv) / 0.0001;
+    if (Math.abs(deriv) < 1e-12) return null;
+    const nr = r - npv / deriv;
+    if (Math.abs(nr - r) < 1e-8) return nr * 100 * pyr;
+    r = nr;
+  }
+  return null;
+}
+
+// ── STATISTICS ─────────────────────────────────────────────────────────────
+function statsKey(fn) {
+  const val = parseFloat(display);
+  if (fn === 'Σ+') {
+    statsData.push(val);
+    updateDisplay(statsData.length.toString(), 'n =');
+    logToPanel('Σ+ ' + formatNum(val), 'n = ' + statsData.length, 'ok');
+  } else if (fn === 'MEAN') {
+    if (statsData.length === 0) { updateDisplay('ERROR', 'x̄'); return; }
+    const mean = statsData.reduce((a,b) => a+b, 0) / statsData.length;
+    if (shiftMode) {
+      const sdev = Math.sqrt(statsData.reduce((sum, x) => sum + Math.pow(x - mean, 2), 0) / (statsData.length - 1));
+      display = formatNum(sdev); updateDisplay(display, 'SDEV');
+      logToPanel('SDEV', formatNum(sdev), 'ok');
+    } else {
+      display = formatNum(mean); updateDisplay(display, 'MEAN');
+      logToPanel('MEAN (' + statsData.length + ' pts)', formatNum(mean), 'ok');
+    }
+    shiftMode = false; setAnn('shift', false);
+  } else if (fn === 'CORR') {
+    updateDisplay('Need x,y', 'CORR');
+  }
+}
+
+// ── MEMORY ─────────────────────────────────────────────────────────────────
+function memKey(key) {
+  if (key === 'STO') {
+    storedMem = parseFloat(display);
+    updateDisplay(display, 'STO M');
+    logToPanel('STO M', formatNum(storedMem), 'ok');
+  } else {
+    if (shiftMode) {
+      display = formatNum(lastAnswer); updateDisplay(display, 'ANS');
+      shiftMode = false; setAnn('shift', false);
+    } else {
+      display = formatNum(storedMem); updateDisplay(display, 'RCL M');
+    }
+  }
+  waitingForSecond = false;
+}
+
+// ── SHIFT ──────────────────────────────────────────────────────────────────
+function doShift() {
+  shiftMode = !shiftMode;
+  setAnn('shift', shiftMode);
+}
+
+// ── LOG ────────────────────────────────────────────────────────────────────
+function logToPanel(expr, result, type) {
+  logEntries.unshift({ expr, result, type, time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) });
+  if (logEntries.length > MAX_LOG) logEntries = logEntries.slice(0, MAX_LOG);
+  renderLog();
+}
+
+function renderLog() {
+  const container = document.getElementById('log-entries');
+  const emptyEl = document.getElementById('log-empty');
+  const countEl = document.getElementById('log-count');
+
+  countEl.textContent = logEntries.length + ' / ' + MAX_LOG;
+
+  if (logEntries.length === 0) {
+    container.innerHTML = '<div class="log-empty" id="log-empty"><div class="log-empty-icon">◈</div><div>No calculations yet</div></div>';
+    return;
+  }
+
+  container.innerHTML = logEntries.map((e, i) => `
+    <div class="log-entry">
+      <div class="log-entry-label">${e.time} ${i === 0 ? '· latest' : ''}</div>
+      <div class="log-entry-expr">${e.expr}</div>
+      <div class="log-entry-result ${e.type === 'error' ? 'error' : ''}">${e.result}</div>
+    </div>
+  `).join('');
+}
+
+function clearLog() {
+  logEntries = [];
+  renderLog();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+updateDisplay('0');
+renderLog();
+</script>
+</body>
+</html>
